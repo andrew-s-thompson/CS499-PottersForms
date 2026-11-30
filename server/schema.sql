@@ -18,7 +18,7 @@
 
 -- Run this to create a sample form in the database for the UI to load. Alternatively you can create a custom form from the UI
 -- INSERT INTO forms (form_id, data) VALUES (
--- 'testform-2',
+-- 'testform',
 -- '{
 --   "formId": "testform",
 --   "version": 1,
