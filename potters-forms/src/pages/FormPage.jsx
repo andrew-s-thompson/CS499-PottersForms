@@ -21,7 +21,9 @@ function FormPage({ forms, loading }) {
     e.preventDefault()
     // same structure as before, but uses key value pairs to store the answers in an object so they can be sent
     // for this function I used information from https://stackoverflow.com/questions/1168807/how-can-i-add-a-key-value-pair-to-a-javascript-object and https://stackoverflow.com/questions/29775797/fetch-post-json-data to figure out how to change the code from the previous structure to just turn the values into a javascript object so they can be sent to the backend.
-    // isEmpty() and toDataURL() come from the signature pad API; toDataURL() returns the drawing as a base64 PNG string: https://github.com/agilgur5/react-signature-canvas#api
+    // used the signature component toDataURL() to return the drawing as a string base64 https://github.com/agilgur5/react-signature-canvas#api
+    // This is one of the most confusing parts for me, figuring out exactly how the submission can submit especially because each form is conditional and not the exact same number of elements.
+    // Most of the submission/backend structure is based on task-manager-2, but i've spent lots of time looking into how to do this conditional submission.
     const answers = { }
     form.fields.filter(field => field.type !==  'label').forEach( field => {
       const pad = signatures.current[field.key]
