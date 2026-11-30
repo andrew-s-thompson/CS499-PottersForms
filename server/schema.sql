@@ -1,8 +1,10 @@
 -- setting up the database
 -- since the senior project will actually send the payload as JSON, I went ahead and kept it as JSON when storing in the db.
 
+-- CREATE DATABASE potters_forms;
+
 -- CREATE TABLE submissions (
---   id SERIAL PRIMARY KEY,
+--   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- This makes sure that the values should be random ids
 --   form_id TEXT NOT NULL,
 --   answers JSONB NOT NULL,
 --   submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -14,4 +16,22 @@
 --   data JSONB NOT NULL
 -- );
 
+-- Run this to create a sample form in the database for the UI to load. Alternatively you can create a custom form from the UI
+-- INSERT INTO forms (form_id, data) VALUES (
+-- 'testform-2',
+-- '{
+--   "formId": "testform",
+--   "version": 1,
+--   "title": "Test Form",
+--   "description": "This is a test form",
+--   "anonymous": true,
+--   "participantKeys": [],
+--   "fields": [
+--     {"key": "a", "label": "Question 1 (Text)", "type": "text", "required": false, "options": [], "exclude": false},
+--     {"key": "b", "label": "Question 2 (Check)", "type": "boolean", "required": false, "options": [], "exclude": false},
+--     {"key": "c", "label": "Question 3 (Date)", "type": "date", "required": false, "options": [], "exclude": false}
+--   ]
+-- }');
+
 -- SELECT * FROM submissions ORDER BY submitted_at;
+
