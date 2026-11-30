@@ -1,9 +1,12 @@
 import express from 'express';
 import { readFile, writeFile } from 'node:fs/promises';
+import { pool } from './db.js';
+
+
 const app = express();
 const PORT = 3001;
 const dataFile = new URL('./forms.json', import.meta.url);
-app.use(express.json());
+app.use(express.json({}));
 async function readForms() {
 const text = await readFile(dataFile, 'utf8');
 return JSON.parse(text);
@@ -17,6 +20,7 @@ app.get('/api/forms', async (req, res) => {
 try {
 res.json(await readForms());
 } catch (error) {
+console.error(error);
 res.status(500).json({ error: 'Could not read forms' });
 }
 });
@@ -36,6 +40,7 @@ forms[index] = updated;
 await saveForms(forms);
 res.json(updated);
 } catch (error) {
+console.error(error);
 res.status(500).json({ error: 'Could not update form' });
 }
 });
@@ -51,6 +56,7 @@ forms.push(created);
 await saveForms(forms);
 res.status(201).json(created);
 } catch (error) {
+console.error(error);
 res.status(500).json({ error: 'Could not create form' });
 }
 });
@@ -65,9 +71,34 @@ return res.status(404).json({ error: 'Form not found' });
 await saveForms(remaining);
 res.status(204).end();
 } catch (error) {
+console.error(error);
 res.status(500).json({ error: 'Could not delete form' });
 }
 });
-app.listen(PORT, () => {
-console.log(`API running at http://localhost:${PORT}`);
-});
+
+// the answers object from FormPage is saved here so the server doesn't have to change anything
+// https://node-postgres.com/features/queries#parameterized-query
+// this 
+app.post('/api/forms/:formId/submissions', async (req, res) => {
+  try {
+  const result = await pool.query(
+    'INSERT INTO submissions (form_id, answers) VALUES ($1, $2)  RETURNING id, form_id, submitted_at',
+    [req.params.formId, req.body.answers ]
+    );
+    res.status(201).json(result.rows[0]);
+} catch (error) {
+    console.error( error);
+    res.status(500).json({error: 'Could not save submission'});
+  }
+ });
+
+try {
+  await pool.query('SELECT 1');
+  app.listen(PORT, () => {
+    console.log(`API running at http://localhost:${PORT}`);
+  });
+} catch (error) {
+  console.error('Database connection failed:', error.message);
+  process.exitCode = 1;
+  await pool.end( );
+}

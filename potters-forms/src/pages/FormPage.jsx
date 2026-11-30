@@ -17,12 +17,32 @@ function FormPage({ forms, loading }) {
       </section>
     )
   }
-  function submitForm(e) {
+    async function submitForm(e) {
     e.preventDefault()
-    alert(form.fields.filter(field => field.type !== 'label').map(field => `${field.label}: ${field.type === 'boolean' ? document.getElementById(field.key).checked : field.type === 'signature' ? !signatures.current[field.key].isEmpty() : document.getElementById(field.key).value}`).join('\n'))
+    // same structure as before, but uses key value pairs to store the answers in an object so they can be sent
+    // for this function I used information from https://stackoverflow.com/questions/1168807/how-can-i-add-a-key-value-pair-to-a-javascript-object and https://stackoverflow.com/questions/29775797/fetch-post-json-data to figure out how to change the code from the previous structure to just turn the values into a javascript object so they can be sent to the backend.
+    // isEmpty() and toDataURL() come from the signature pad API; toDataURL() returns the drawing as a base64 PNG string: https://github.com/agilgur5/react-signature-canvas#api
+    const answers = { }
+    form.fields.filter(field => field.type !==  'label').forEach( field => {
+      const pad = signatures.current[field.key]
+      answers[field.key] = field.type === 'boolean' ? document.getElementById(field.key).checked
+        : field.type === 'signature' ? (pad.isEmpty() ? '' : pad.toDataURL())
+        : document.getElementById(field.key).value
+    })
+    const response = await fetch(`/api/forms/${form.formId}/submissions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers })
+    })
+    if (!response.ok) {
+      const body = await response.json()
+      return alert(body.error)
+    }
+    alert('Your answers were saved.')
     e.target.reset()
     Object.values(signatures.current).forEach(signature => signature.clear())
   }
+
   // These display fields go through an if then else chain to display the correct input type based on the input form payload. 
   // Eventually, I might be able to turn every single form type into a reusable component, if they start to have more individual functionality.
   const displayFields = form.fields.map(field =>
