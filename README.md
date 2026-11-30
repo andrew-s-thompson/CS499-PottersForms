@@ -20,6 +20,8 @@ Terminal 2 (frontend):
 
 The project should load on a localhost npm server. The frontend forwards `/api` requests to the backend at http://localhost:3001.
 
+This project needs to connect to a database to store form submissions within the scope of CS499 to demonstrate database connection understanding. For this, all form submissions are stored in a database. The table is set up with CREATE TABLE in the schema.sql file. This will show how the table needs to be set up in the potters-forms database for the backend to connect to it (and be able to do insert, upsert, select, and delete operations - CRUD operations) 
+
 ## Overview of the architecture:
 ### App.jsx:
 The app file brings all of the components together into the user's front-end web interface. It holds some overall states to track admin/home and the specific form in use, plus some functions to toggle the admin state and conditionally pull elements based on the form/admin states.
@@ -31,20 +33,20 @@ The header was designed with the Potter's Wheel color and logo to provide theme 
 The content component is used to display all of the elements that go on a page without requiring react fragments. (although I still included fragments in the repository for now). The content imports the Header, and allows additional react elements to be passed in as props to be the "children" of Content.
 
 ### FormCard.jsx
-FormCard is the component that is conditionally rendered to display on the home page. FormCards are able to be clicked, so they take onSelect as a prop, and it is also designed to display the "card" for every form that is listed in the mock data "/data/forms.js" by accepting the form payload as a prop so it can display the name and description of each when mapped to do so from the form payload.
+FormCard is the component that is conditionally rendered to display on the home page. FormCards are able to be clicked, so they take onSelect as a prop, and it is also designed to display the "card" for every form that is listed in the mock data "/data/forms.js" by accepting the form payload as a prop so it can display the name and description of each when mapped to do so from the form payload. 
 
 ### FormPage.jsx
-This component is what renders as the child of content when the view is not admin, and a form is selected. onSelect sets the selectedForm state and renders that form in a FormPage. This component does two things mainly. Firstly, it takes the form payload as a prop and sorts through its fields using a long if, then, else if, then, else chain to account for all of the possible form field types. The second part after displaying the fields, is to allow the user to fill them out and submit them with submitForm. (submitForm will eventually post to a database, but currently just displays an alert().
+This component is what renders as the child of content when the view is not admin, and a form is selected. onSelect sets the selectedForm state and renders that form in a FormPage. This component does two things mainly. Firstly, it takes the form payload as a prop and sorts through its fields using a long if, then, else if, then, else chain to account for all of the possible form field types. The second part after displaying the fields, is to allow the user to fill them out and submit them with submitForm. submitForm officially POSTs the answers as json to the backend (which submits the json to the database) and fetches the response to make sure that the POST received a 200 success.
 
 ### EditFormPage.jsx
-This component is extremely similar to the FormPage.jsx, but instead of filling out the form, it renders the form payload and allows the user to edit the form by removing fields or changing them. It has a remove, edit item, and edit options function. Right now, these don't persist because the forms payload is just pulled from a "data/forms.js" but eventually a database will store the form types, and the changes should be persistent.
+This component is extremely similar to the FormPage.jsx, but instead of filling out the form, it renders the form payload and allows the user to edit the form by removing fields or changing them. It has a remove, edit item, and edit options function. Right now, these don't persist because the forms payload is just pulled from a "data/forms.js" but eventually a database will store the form types, and the changes should be persistent. In the most recent version, there is now an option to create a new form by adding its label, and then editing its contents. There is another option to delete an existing form.
 
 App.jsx
 |-> Content (always renders)
     |-> Header (has the admin toggle button)
     |-> FormCard (on click opens the two below depending on admin state)
-        |-> FormPage
-        |-> EditFormPage
+        |-> FormPage (submit forms)
+        |-> EditFormPage (edit forms)
 
 Current Limitations:
 There is currently no submission confirmation, because there is not currently a true submission flow. The submission currently is just an alert() popup that says what was submitted. Form submission also does not currently go to a database because no connection to a PostgreSQL database has yet been made.
@@ -58,7 +60,6 @@ The problem this solution solves is filling the need for a user-interface that a
 ## Target Users
 I expect this application to be used by Potter's Wheel program participants. These individuals are generally students in the Evansville Promise Neighborhood target schools and the parents or guardians of these students. In order to be a member of the Potter's Wheel programs, students generally have numerous forms, consent forms, releases, surveys, and other agreements to complete. For example, the Evansville Vanderburgh School Corporation has a grade release form that students must fill out and return to Potter's Wheel to release their grades so that Potter's Wheel knows how to to help these students through their tutoring programs. Additionally, the Evansville Promise Neighborhood has a consent form that students must complete to be measured as a part of the EPN initiatives. Another example would be a form to sign up for specific Potter's Wheel programs. Students who are interested in participating in the Potter's Wheel programs would fill out a form with information, the programs that they would like to participate in, and sign it with their parent or guardian.
 Key notes to make are that some of these individuals may struggle with literacy or English reading, so a key benefit of online forms will be the capability to use screen readers and translation options.
-
 
 
 ## Core Features
