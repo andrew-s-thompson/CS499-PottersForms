@@ -8,4 +8,10 @@
 --   submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
 -- );
 
+-- I decided to store the forms in the database as well, seemed like good practice since I'm still trying to understand the backend/frontend connections
+-- CREATE TABLE forms (
+--   form_id TEXT PRIMARY KEY,
+--   data JSONB NOT NULL
+-- );
+
 -- SELECT * FROM submissions ORDER BY submitted_at;
