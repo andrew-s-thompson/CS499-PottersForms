@@ -8,7 +8,8 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
   const [draft, setDraft] = useState(null)
   const [message, setMessage] = useState('')
   const saved = forms.find(f => f.formId === formId)
-  const form = draft ?? saved
+  // this will show unsaved edits if they exist, otherwise just the saved version
+  const form = draft ? draft : saved
   if (loading) {
     return <section className="panel"><p>Loading form...</p></section>
   }
@@ -46,15 +47,16 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
     }
   }
   async function deleteForm() {
+    // confirming the delete (design heuristic woo)- from https://stackoverflow.com/questions/52034868/confirm-window-in-react
     if (!window.confirm(`Delete "${form.title}"? This cannot be undone.`)) return
     if (await onDelete(form.formId)) navigate('/admin')
   }
   function addField(e) {
     e.preventDefault()
     const data = new FormData(e.target)
-    const key = data.get('key')
+    const key = data.get('label').toLowerCase().trim().replace(/\W+/g, '_')
     if (form.fields.some(f => f.key === key)) {
-      setMessage('A field with that key already exists.')
+      setMessage('A field with that label already exists.')
       return
     }
     changeFields([...form.fields, { key: key, label: data.get('label'), type: data.get('type'), required: false, options: [], exclude: false }])
@@ -80,7 +82,6 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
       <p>{form.description}</p>
       {displayFields}
       <form className="edit-row" onSubmit={addField}>
-        <input name="key" placeholder="field_key" pattern="[a-z0-9_]+" title="Lowercase letters, numbers and underscores" required />
         <input name="label" placeholder="Label" required />
         <select name="type">
           {['text', 'longtext', 'date', 'number', 'phone', 'email', 'select', 'boolean', 'signature', 'label'].map(type =>
