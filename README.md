@@ -7,7 +7,7 @@
 This site is UI only, as backend and database integration aren't currently available on the page deployment.
 
 To run the project locally, you need two terminals: one for the backend server and one for the frontend (first, ensure that you have node.js installed).
-The repository has two folders: `server` (the Express backend, which stores forms in `server/forms.json`) and `potters-forms` (the React frontend).
+The repository has two folders: `server` (the Express backend, which stores forms in PostgreSQL) and `potters-forms` (the React frontend).
 
 Terminal 1 (backend):
 `cd C://Users/<username>/documents/CS499-PottersForms/server`
