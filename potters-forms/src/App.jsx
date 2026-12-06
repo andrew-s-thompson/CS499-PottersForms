@@ -66,7 +66,7 @@ function App() {
   async function deleteForm(formId) {
     try {
       const response = await fetch(`/api/forms/${formId}`, { method: 'DELETE' })
-      if (!response.ok) throw new Error('Could not delete form')
+      if (!response.ok) throw new Error((await response.json()).error) // this way the actual error message makes it through instead of being the same every time.
       setFormList(prev => prev.filter(f => f.formId !== formId))
       setError('')
       return true

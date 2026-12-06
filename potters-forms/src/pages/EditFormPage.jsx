@@ -37,6 +37,10 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
   function editRequired(key, required) {
     changeFields(form.fields.map(f => f.key === key ? { ...f, required: required } : f))
   }
+  function editDescription(description) {
+    setDraft({ ...form, description: description })
+    setMessage('')
+  }
   // the options box is comma separated options, and I found this reference to help explain how to go about that: https://bobbyhadz.com/blog/javascript-split-remove-empty-elements
   // trim each option first https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim
   function cleanOptions(options) {
@@ -87,7 +91,7 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
     <section className="panel form-page">
       <Link to="/admin" className="back-link">All forms</Link>
       <h1>{form.title}</h1>
-      <p>{form.description}</p>
+      <textarea aria-label="Form description" placeholder="Description" value={form.description} onChange={(e) => editDescription(e.target.value)} />
       {displayFields}
       <form className="edit-row" onSubmit={addField}>
         <input name="label" placeholder="Label" aria-label="New field label" required />

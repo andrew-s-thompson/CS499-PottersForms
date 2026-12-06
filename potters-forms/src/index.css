@@ -63,6 +63,16 @@ button.primary {
   align-items: center;
 }
 
+/* The directions mentioned using visible keyboard focus, which has examples here: https://www.w3schools.com/cssref/sel_focus-visible.php */
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+header :focus-visible {
+  outline-color: white;
+}
+
 .form-text {
   white-space: pre-line;
 }

@@ -87,7 +87,11 @@ app.delete('/api/forms/:formId', async (req, res) => {
 
 // CREATE/SUBMIT: add a form submission to the database
 app.post('/api/forms/:formId/submissions', async (req, res) => {
-  try {
+  const answers = req.body?.answers;
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
+    return res.status(400).json({ error: 'Submission must include an answers object' }); // here the submission stops if answers isn't set up correctly.
+  }
+    try {
   const result = await pool.query(
     'INSERT INTO submissions (form_id, answers) VALUES ($1, $2)  RETURNING id, form_id, submitted_at',
     [req.params.formId, req.body.answers ]
