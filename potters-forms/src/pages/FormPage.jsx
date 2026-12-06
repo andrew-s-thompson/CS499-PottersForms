@@ -31,6 +31,10 @@ function FormPage({ forms, loading }) {
         : field.type === 'signature' ? (pad.isEmpty() ? '' : pad.toDataURL())
         : document.getElementById(field.key).value
     })
+    if (!window.confirm('Are you sure you would like to submit?')) {
+      return
+    }
+
     const response = await fetch(`/api/forms/${form.formId}/submissions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
