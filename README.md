@@ -26,7 +26,7 @@ PGDATABASE=potters_forms
 PGUSER=______
 PGPASSWORD=______
 
-I wrote the queries to create the database and tables and add one sample form into the schema.sql file. Start with the CREATE DATABASE command, then the two CREATE TABLE commands, then insert the example form. The tables are built with a JSONB column, which allows this solution to be conveniently switched to my senior project, which requires a payload structure to be sent and doesn't use a database. (JSONB will let this store a JSON payload as a column type in SQL so I don't have to create new backend logic to sort through the data, especially because the columns are different for different forms.)
+I wrote the queries to create the database and tables and add one sample form into the schema.sql file. Start with the CREATE DATABASE command. Once the database is successfully created, navigate into the database to run the rest of the script. Then, run the two CREATE TABLE commands, and next, insert the example form. The tables are built with a JSONB column, which allows this solution to be conveniently switched to my senior project, which requires a payload structure to be sent and doesn't use a database. (JSONB will let this store a JSON payload as a column type in SQL so I don't have to create new backend logic to sort through the data, especially because the columns are different for different forms.)
 
 The project should load on a localhost npm server. The frontend forwards `/api` requests to the backend at http://localhost:3001.
 

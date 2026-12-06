@@ -3,17 +3,17 @@
 
 CREATE DATABASE potters_forms;
 
-CREATE TABLE submissions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- This makes sure that the values should be random ids
-  form_id TEXT NOT NULL,
-  answers JSONB NOT NULL,
-  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 -- I decided to store the forms in the database as well, seemed like good practice since I'm still trying to understand the backend/frontend connections
 CREATE TABLE forms (
   form_id TEXT PRIMARY KEY,
   data JSONB NOT NULL
+);
+
+CREATE TABLE submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- This makes sure that the values should be random ids
+  form_id TEXT NOT NULL REFERENCES forms(form_id) ON DELETE RESTRICT, -- this will prevent a form from being deleted when submissions rely on it. The final senior project is planned to have an "active" tag in the data which would be the way to hide forms without truly deleting them.
+  answers JSONB NOT NULL,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Run this to create a sample form in the database for the UI to load. Alternatively you can create a custom form from the UI

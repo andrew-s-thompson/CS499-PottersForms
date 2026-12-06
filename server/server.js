@@ -78,7 +78,7 @@ app.delete('/api/forms/:formId', async (req, res) => {
     res.status(204).end();
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: 'Could not delete form' });
+    res.status(500).json({ error: 'Could not delete form. This is likely because responses reference the form.' });
   }
 });
 
