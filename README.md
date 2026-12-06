@@ -90,11 +90,11 @@ Key notes to make are that some of these individuals may struggle with literacy 
 
 
 ## Core Features
-1. **form selection page** for the user to select which form they would like to fill out.
-2. **custom forms** will be loaded on selection, building the forms and options from Potter's Wheel customizations so that they don't have to program in HTML/CSS/JS
-3. **special form option types** that are not offered by basic form services like google forms (such as signature boxes) will be available on top of traditional form options like radio buttons and checkboxes. This will allow users to sign their forms and complete the form mimicking the requirements of a paper form.
-4. **submission confirmations** will ask the user to verify all of the values that they are attempting to submit
-5. **form submission** will allow the user's form to be sent to a database (eventually to the other portions of the senior project) for the user to access.
+1. **form selection page** for the user to select which form they would like to fill out. This lists all of the forms by fetching them from the backend.
+2. **custom forms** are loaded on selection, building the forms and options from Potter's Wheel customizations so that they don't have to program in HTML/CSS/JS. This form creation, editing, and deletion occurs from an "admin" page.
+3. **special form option types** that are not offered by basic form services like google forms (such as signature boxes) are available on top of traditional form options like radio buttons and checkboxes. This allows users to sign their forms and complete the form mimicking the requirements of a paper form.
+4. **submission confirmations** asks the user to verify all that they are ready to submit the values that they input. If they click yes, the form should be submitted, and if they click no, it should let them edit the form again.
+5. **form submission** allows the user's form to be sent to a database (eventually to the other portions of the senior project) for the user to access. The web page will not display answers or have fetching, because this should not be possible to avoid exposing submitted personal information. The backend (and API in the final senior project) should send the data to the Potter's Wheel Google Drive instead.
 
 ## Project Scope
 This project is an appropriate size for approximately 8 weeks because it is reasonably scoped to standard HTML, CSS, and JS interactions, such as forms and form elements, multiple HTML pages, and dynamically loaded pages. However, on top of the traditionally expected parts, it will involve some customizations like signature boxes and API connections to load form elements dynamically. 
