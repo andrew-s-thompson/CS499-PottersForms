@@ -34,7 +34,7 @@ function FormPage({ forms, loading }) {
     if (!window.confirm('Are you sure you would like to submit?')) {
       return
     }
-
+    try {
     const response = await fetch(`/api/forms/${form.formId}/submissions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -48,6 +48,10 @@ function FormPage({ forms, loading }) {
     e.target.reset()
     Object.values(signatures.current).forEach(signature => signature.clear())
   }
+  catch {
+    alert("No response from server, so try again.")
+  }
+  }
 
   // These display fields go through an if then else chain to display the correct input type based on the input form payload. 
   // Eventually, I might be able to turn every single form type into a reusable component, if they start to have more individual functionality.
@@ -57,23 +61,23 @@ function FormPage({ forms, loading }) {
       : <div key={field.key}>
           <label htmlFor={field.key}>{field.label}</label>
           {field.type === 'select'
-      ? <select id={field.key}>
+      ? <select id={field.key} required={field.required}>
           {field.options.map(option =>
             <option key={option.trim()}>{option.trim()}</option>
           )}
         </select>
       : field.type === 'date'
-      ? <input type="date" id={field.key} />
+      ? <input type="date" id={field.key} required={field.required} />
       : field.type === 'longtext'
-      ? <textarea id={field.key} />
+      ? <textarea id={field.key} required={field.required} />
       : field.type === 'email'
-      ? <input type="email" id={field.key} />
+      ? <input type="email" id={field.key} required={field.required} />
       : field.type === 'number'
-      ? <input type="number" id={field.key} />
+      ? <input type="number" id={field.key} required={field.required} />
       : field.type === 'boolean'
-      ? <input type="checkbox" id={field.key} />
+      ? <input type="checkbox" id={field.key} required={field.required} />
       : field.type === 'phone'
-      ? <input type="tel" id={field.key} />
+      ? <input type="tel" id={field.key} required={field.required} />
       : field.type === 'signature'
       ? <>
           <SignatureCanvas
@@ -81,7 +85,7 @@ function FormPage({ forms, loading }) {
             canvasProps={{ id: field.key, className: 'signature-box' }} />
           <button type="button" onClick={() => signatures.current[field.key].clear()}>Clear</button>
         </>
-      : <input type="text" id={field.key} />}
+      : <input type="text" id={field.key} required={field.required} />}
         </div>
   )
   return (

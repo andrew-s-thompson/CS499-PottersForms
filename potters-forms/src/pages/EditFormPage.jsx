@@ -34,6 +34,9 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
   function editOptions(key, options) {
     changeFields(form.fields.map(f => f.key === key ? { ...f, options: options } : f))
   }
+  function editRequired(key, required) {
+    changeFields(form.fields.map(f => f.key === key ? { ...f, required: required } : f))
+  }
   // the options box is comma separated options, and I found this reference to help explain how to go about that: https://bobbyhadz.com/blog/javascript-split-remove-empty-elements
   // trim each option first https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim
   function cleanOptions(options) {
@@ -66,11 +69,16 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
     return (
       <div key={key} className="edit-row">
         {field.type === 'label'
-          ? <textarea value={field.label} onChange={(e) => editItem(key, e.target.value)} />
-          : <input type="text" value={field.label} onChange={(e) => editItem(key, e.target.value)} />}
+          ? <textarea aria-label={`Text for ${field.label}`} value={field.label} onChange={(e) => editItem(key, e.target.value)} />
+          : <input type="text" aria-label={`Label for ${field.label}`} value={field.label} onChange={(e) => editItem(key, e.target.value)} />}
         {field.type === 'select' &&
-          <input type="text" value={field.options.join(',')} onChange={(e) => editOptions(key, e.target.value.split(','))} />}
-        <button type="button" onClick={() => removeItem(key)}>Remove</button>
+          <input type="text" aria-label={`Options for ${field.label} should be comma separated`} value={field.options.join(',')} onChange={(e) => editOptions(key, e.target.value.split(','))} />}
+        {/* shown on every field to keep this simple: it has no effect on label blocks, and signature pads aren't checked by the browser yet */}
+        <label>
+          <input type="checkbox" aria-label={`${field.label} is required`} checked={field.required} onChange={(e) => editRequired(key, e.target.checked)} />
+          Required
+        </label>
+        <button type="button" aria-label={`Remove ${field.label}`} onClick={() => removeItem(key)}>Remove</button>
       </div>
     )
   }
@@ -82,8 +90,8 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
       <p>{form.description}</p>
       {displayFields}
       <form className="edit-row" onSubmit={addField}>
-        <input name="label" placeholder="Label" required />
-        <select name="type">
+        <input name="label" placeholder="Label" aria-label="New field label" required />
+        <select name="type" aria-label="New field type">
           {['text', 'longtext', 'date', 'number', 'phone', 'email', 'select', 'boolean', 'signature', 'label'].map(type =>
             <option key={type}>{type}</option>
           )}

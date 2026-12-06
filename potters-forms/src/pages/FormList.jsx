@@ -32,12 +32,16 @@ function FormList({ forms, loading, heading, prompt, basePath, onCreate }) {
           {/* <input name="formId" placeholder="form-id" pattern="[a-z0-9-]+" title="Lowercase letters, numbers and dashes" required /> */}
           
           <br></br>
-          <input name="title" placeholder="Title" required />
+          <input name="title" placeholder="Title" aria-label="New form title" required />
           <button type="submit" className="primary">New form</button>
         </form>
         </>
         }
-      <p>{loading ? 'Loading forms...' : prompt}</p>
+      <p>
+        {loading ? 'Loading forms...'
+          : forms.length === 0 ? 'No forms have loaded'
+          : prompt}
+      </p>
       {forms.map(form =>
         <Link key={form.formId} to={`${basePath}/${form.formId}`} className="form-card">
           <span className="form-card-title">{form.title}</span>
