@@ -73,10 +73,12 @@ App.jsx
         |-> FormPage (submit forms from here)
         |-> EditFormPage (edit and delete forms from here)
 
-Current Limitations:
-In the final senior project, forms should be designed to be tagged as active, or inactive, but for now forms are all actively displayed. Users cannot currently delete or mark old forms inactive to remove them from the UI. These forms can't be deleted because submissions in the submissions table reference the forms directly, and the answers wouldn't mean as much without being able to tell what questions they are for.
+Known Issues (Limitations) and Future Improvements:
+In the final senior project, forms should be designed to be tagged as active, or inactive, but for now forms are all actively displayed. Users cannot currently delete or mark old forms inactive to remove them from the UI. These forms can't be deleted because submissions in the submissions table reference the forms directly, and the answers wouldn't mean as much without being able to tell what questions they are for. Additionally, there is currently no way to view submissions to the forms outside of the database, which is future work, but will not occur directly from the interface.
 
 Currently, one limitation is that the admin page is not currently hidden behind an authentication gate. Because that wasn't a core feature of the solution, just a possible thought, it wasn't a priority or core feature, but should be in future development. 
+
+It currently seems possible to submit a blank signature despite the required attribute, which is likely a result of the way that react-signature-canvas is implemented. In the future, this application would ideally be able to truly require and enforce signing.
 
 ## Project Description
 This application plays a role in the Senior Design Project for Potter's Wheel. The senior design project is responsible for digitizing Potter's Wheel collection of forms, and this application will be specifically scoped toward designing the user-facing web interface for digital form submissions. The application is essentially, an online form submission interface, similar to Google Forms or Microsoft Forms, but with custom connections, submitting custom forms completed by users directly to Potter's Wheel Google Drive and corresponding record sheets. 
@@ -96,6 +98,18 @@ Key notes to make are that some of these individuals may struggle with literacy 
 4. **submission confirmations** asks the user to verify all that they are ready to submit the values that they input. If they click yes, the form should be submitted, and if they click no, it should let them edit the form again.
 5. **form submission** allows the user's form to be sent to a database (eventually to the other portions of the senior project). The web page will not display answers or have fetching, because this should not be possible to avoid exposing submitted personal information. The backend (and API in the final senior project) should send the data to the Potter's Wheel Google Drive instead. The submissions can also be accessed from pgAdmin4.
 
+## Technologies
+The main technologies for this solution are React, React Router, react-signature-canvas, and Vite for the frontend. React and Vite are configured by default when configuring the project. React Router is a library to allow for the development and routing/navigation of multi-page react projects. react-signature-canvas was an external component that I used to allow users to sign their form before submitting. In the backend, Node.js, Express, pg, and dotenv are the external technologies. Node.js is another default configuration for the project. Express is a library that helps with  backend management for Rest APIs, pg helps connect to the postgres database, and dotenv just lets the .env file be loaded conveniently for credentials. Then, the PostgreSQL database and pgAdmin 4 were used to connect to and interact with the database that the backend used. Finally, vitest was used for automated testing. 
+
+## Screenshots of the application
+
+The home (forms) page is displayed in this screenshot. ![Photo of forms view](screenshots/forms_view.png)
+When you click a form from forms view to fill it out, it looks like in these two screenshots. ![EVSC form 1](screenshots/evsc_1.png) ![EVSC form 2](screenshots/evsc_2.png)
+
+The admin view for editing forms is displayed in this photo. ![Photo of admin view](screenshots/admin_view.png)
+Then, editing a form within the admin page looks like this with fields to change the description and form fields and types. ![Editing a form](screenshots/evsc_admin.png)
+
+# Proposal Below
 ## Project Scope (Proposal)
 This project is an appropriate size for approximately 8 weeks because it is reasonably scoped to standard HTML, CSS, and JS interactions, such as forms and form elements, multiple HTML pages, and dynamically loaded pages. However, on top of the traditionally expected parts, it will involve some customizations like signature boxes and API connections to load form elements dynamically. 
 
