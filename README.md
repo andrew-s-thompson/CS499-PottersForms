@@ -4,18 +4,18 @@
 
 ### The current deployment lives at:
 ### https://andrew-s-thompson.github.io/CS499-PottersForms/
-This site is UI only, as backend and database integration aren't currently available on the page deployment.
+This site is UI only, backend and database integration aren't currently available on the page deployment.
 
 To run the project locally, you need two terminals: one for the backend server and one for the frontend (first, ensure that you have node.js installed).
 The repository has two folders: `server` (the Express backend, which stores forms in PostgreSQL) and `potters-forms` (the React frontend).
 
 Terminal 1 (backend):
-`cd C://Users/<username>/documents/CS499-PottersForms/server`
+`cd server` (from the repo root)
 `npm install`
 `npm start`
 
 Terminal 2 (frontend):
-`cd C://Users/<username>/documents/CS499-PottersForms/potters-forms`
+`cd potters-forms` (from the repo root)
 `npm install`
 `npm run dev`
 
@@ -30,53 +30,53 @@ I wrote the queries to create the database and tables and add one sample form in
 
 The project should load on a localhost npm server. The frontend forwards `/api` requests to the backend at http://localhost:3001.
 
-This project needs to connect to a database to store form submissions within the scope of CS499 to demonstrate database connection understanding. For this, all form submissions are stored in a database. The table is set up with CREATE TABLE in the schema.sql file. This will show how the table needs to be set up in the potters-forms database for the backend to connect to it (and be able to do insert, upsert, select, and delete operations - CRUD operations) 
+This project needs to connect to a database to store form submissions within the scope of CS499 to demonstrate database connection understanding. For this, all form submissions are stored in a database. The table is set up with CREATE TABLE in the schema.sql file. This will show how the table needs to be set up in the potters-forms database for the backend to connect to it (and be able to do insert, update, select, and delete operations - CRUD operations) 
 
 ## API and Database Overview:
 ### API Endpoints (using express in server.js)
 These backend functions are closely modeled after the task-manager-2 backend 
 - *GET /api/forms* reads all forms to display them on the forms and admin pages. This is used to populate the FormList component, and provide details for the FormPage and EditFormPage 
-- *POST /api/forms* creates a new form, which is done from the admin page. This has to have a form id and a fields body of form fields to make sure forms are unique. 
+- *POST /api/forms* creates a new form, which is done from the admin page. This has to have a form id and a fields body of form fields to make sure forms are unique, but in the newest version, the form id is created automatically from the selected title so the user doesn't need to know the naming conventions. (Duplicate IDs are harder to catch, but the user will be warned of duplicates via an alert popup)
 - *PUT /api/forms/:formId* is used to replace an existing form with its edited version from the admin page. PUT was chosen over PATCH, because we don't use separate columns for every field. One JSONB column represents all fields, and needs to be replaced every update. 
-- *DELETE /api/forms/:formId* deletes a form by form id, which occurs from the admin page.
+- *DELETE /api/forms/:formId* deletes a form by form id, which occurs from the admin page. If a form has submissions that reference it, then it cannot be deleted so that answers can always be tied back to their questions. The user will receive an error if they try to delete a form that has submissions referencing it.
 - *POST /api/forms/:formId/submissions* is used to save a user's answers to a form in the submissions table. This occurs from the main page, and not the admin page.
 
 ### Tables in the Database:
 There are only two tables in the database, and they are relatively simple to support the senior project which requires a single JSON payload per form and submission. 
 
-Therefore, the two tables are `submissions` and `forms` The forms table has a form_id text column, and a JSONB data column for the entire form's payload. The form_id column is used for matching for updates and deletes. 
-The submissions table has an id column that is generated using the gen_random_uuid() function. Then, it has a form_id column (not the unique value on this table because of multiple submissions per form). Then, it has an answers JSONB column that stores answers in the same structure as the form fields are stored. Finally, there is a submitted_at column that uses now() to record the time that submissions are submitted to the database. 
+Therefore, the two tables are `submissions` and `forms` The forms table has a form_id text column as primary key, and a JSONB data column for the entire form's payload. The form_id column is used for matching for updates and deletes. 
+The submissions table has an id column, primary key, that is generated using the gen_random_uuid() function. Then, it has a form_id column (not the unique value on this table because of multiple submissions per form). That form_id column is a foreign key that references the form_id primary key from the forms table. Then, it has an answers JSONB column that stores answers in the same structure as the form fields are stored. Finally, there is a submitted_at column that uses now() to record the time that submissions are submitted to the database. 
 
 ## Overview of the architecture:
 ### App.jsx:
-The app file brings all of the components together into the user's front-end web interface. It holds some overall states to track admin/home and the specific form in use, plus some functions to toggle the admin state and conditionally pull elements based on the form/admin states.
+The app file brings all of the components together into the user's front-end web interface. It originally held some overall states to track admin/home and the specific form in use, plus some functions to toggle the admin state and conditionally pull elements based on the form/admin states. However, react-router is now used and admin/home state was switched to a multipage solution, so app.jsx now routes between these. The states now track loading state and formList for the list of forms that load in from the database/backend.
 
 ### Header.jsx:
-The header was designed with the Potter's Wheel color and logo to provide theme that matches their actual website. This is in line with the needs of my senior project as well, and helps support the visual polish, styling, and layout requirements. In the header, there is a button to toggle between admin/home states (the page value is passed as a prop to this button to determine what it says.
+The header was designed with the Potter's Wheel color and logo to provide theme that matches their actual website. This is in line with the needs of my senior project as well, and helps support the visual polish, styling, and layout requirements. In the header, there is a button to toggle between admin/home which used to be states, but is now NavLinks for the multipage design.
 
 ### Content.jsx:
-The content component is used to display all of the elements that go on a page without requiring react fragments. (although I still included fragments in the repository for now). The content imports the Header, and allows additional react elements to be passed in as props to be the "children" of Content.
+The content component is used to display all of the elements that go on a page. The content imports the Header, and allows additional react elements to be passed in as props to be the "children" of Content.
 
 ### FormList.jsx
-FormList is the component that is conditionally rendered to display on the home page. The items in this list are able to be clicked, so they take onSelect as a prop, and it is also designed to display the item from the list for every form that is stored in the database, by accepting the form payload as a prop so it can display the name and description of each when mapped to do so from the form payload. 
+FormList is the component that is conditionally rendered to display on the home page and admin page when no form is individually selected. The items in this list are able to be clicked and it is also designed to display the item from the list for every form that is stored in the database, by accepting the form payload as a prop so it can display the name and description of each when mapped to do so from the form payload. Also, when on the admin page, FormList allows the user to create new forms and add them to the list by title.
 
 ### FormPage.jsx
-This component is what renders as the child of content when the view is not admin, and a form is selected. onSelect sets the selectedForm state and renders that form in a FormPage. This component does two things mainly. Firstly, it takes the form payload as a prop and sorts through its fields using a long if, then, else if, then, else chain to account for all of the possible form field types. The second part after displaying the fields, is to allow the user to fill them out and submit them with submitForm. submitForm officially POSTs the answers as json to the backend (which submits the json to the database) and fetches the response to make sure that the POST received a 200 success.
+This component is what renders as the child of content when the view is not admin, and a form is selected. onSelect sets the selectedForm state and renders that form in a FormPage. This component does two things mainly. Firstly, it takes the form payload as a prop and sorts through its fields using a long if, then, else if, then, else chain to account for all of the possible form field types. The second part after displaying the fields, is to allow the user to fill them out and submit them with submitForm. A window.confirm popup will ask for confirmation to submit. submitForm officially POSTs the answers as json to the backend (which submits the json to the database) and fetches the response to make sure that the POST received a 200 success.
 
 ### EditFormPage.jsx
-This component is extremely similar to the FormPage.jsx, but instead of filling out the form, it renders the form payload and allows the user to edit the form by removing fields or changing them. It has a remove, edit item, and edit options function. The edits now persist in a database that stores the form types. In the most recent version, there is now an option to create a new form by adding its label, and then editing its contents. There is another option to delete an existing form.
+This component is extremely similar to the FormPage.jsx, but instead of filling out the form, it renders the form payload and allows the user to edit the form by adding, editing, or removing fields. It has a remove, edit item, and edit options function. The edits now persist in a database that stores the form types. In the most recent version, there is now an option to delete forms. There is an option to delete an existing form as well. The information about deleting forms in the database description also tells that a form with submissions cannot be deleted to avoid orphaning submissions to that form.  
 
 App.jsx
 |-> Content (always renders)
-    |-> Header (has the admin toggle button)
-    |-> FormCard (on click opens the two below depending on admin state)
-        |-> FormPage (submit forms)
-        |-> EditFormPage (edit forms)
+    |-> Header (has the home and admin NavLink buttons)
+    |-> FormList (on click opens the two below depending on admin or home page and create forms)
+        |-> FormPage (submit forms from here)
+        |-> EditFormPage (edit and delete forms from here)
 
 Current Limitations:
-There is now a form creation submission confirmation. The submission truly POSTS/INSERTS the data into a database and persists now, eliminating the previous database limitation.
+In the final senior project, forms should be designed to be tagged as active, or inactive, but for now forms are all actively displayed. Users cannot currently delete or mark old forms inactive to remove them from the UI. These forms can't be deleted because submissions in the submissions table reference the forms directly, and the answers wouldn't mean as much without being able to tell what questions they are for.
 
-Currently, one limitation is that the admin page is not currently hidden behind an authentication gate. Because that wasn't a core feature of the solution, just a possible thought, it wasn't the priority.
+Currently, one limitation is that the admin page is not currently hidden behind an authentication gate. Because that wasn't a core feature of the solution, just a possible thought, it wasn't a priority or core feature, but should be in future development. 
 
 ## Project Description
 This application plays a role in the Senior Design Project for Potter's Wheel. The senior design project is responsible for digitizing Potter's Wheel collection of forms, and this application will be specifically scoped toward designing the user-facing web interface for digital form submissions. The application is essentially, an online form submission interface, similar to Google Forms or Microsoft Forms, but with custom connections, submitting custom forms completed by users directly to Potter's Wheel Google Drive and corresponding record sheets. 
@@ -92,21 +92,21 @@ Key notes to make are that some of these individuals may struggle with literacy 
 ## Core Features
 1. **form selection page** for the user to select which form they would like to fill out. This lists all of the forms by fetching them from the backend.
 2. **custom forms** are loaded on selection, building the forms and options from Potter's Wheel customizations so that they don't have to program in HTML/CSS/JS. This form creation, editing, and deletion occurs from an "admin" page.
-3. **special form option types** that are not offered by basic form services like google forms (such as signature boxes) are available on top of traditional form options like radio buttons and checkboxes. This allows users to sign their forms and complete the form mimicking the requirements of a paper form.
+3. **special form option types** that are not offered by basic form services like google forms (such as signature boxes) are available on top of traditional form options like select options and checkboxes. This allows users to sign their forms and complete the form mimicking the requirements of a paper form.
 4. **submission confirmations** asks the user to verify all that they are ready to submit the values that they input. If they click yes, the form should be submitted, and if they click no, it should let them edit the form again.
-5. **form submission** allows the user's form to be sent to a database (eventually to the other portions of the senior project) for the user to access. The web page will not display answers or have fetching, because this should not be possible to avoid exposing submitted personal information. The backend (and API in the final senior project) should send the data to the Potter's Wheel Google Drive instead.
+5. **form submission** allows the user's form to be sent to a database (eventually to the other portions of the senior project). The web page will not display answers or have fetching, because this should not be possible to avoid exposing submitted personal information. The backend (and API in the final senior project) should send the data to the Potter's Wheel Google Drive instead. The submissions can also be accessed from pgAdmin4.
 
-## Project Scope
+## Project Scope (Proposal)
 This project is an appropriate size for approximately 8 weeks because it is reasonably scoped to standard HTML, CSS, and JS interactions, such as forms and form elements, multiple HTML pages, and dynamically loaded pages. However, on top of the traditionally expected parts, it will involve some customizations like signature boxes and API connections to load form elements dynamically. 
 
 Essential functionality involves the ability to fill out forms and submit them. Form elements should be the typical options and some extras like signature boxes and input options to be determined. Additional and optional functionality in this form involve the dynamic loading of forms. The Proof of Concept of the project would be stable with forms being programmed, but dynamic loading would be helpful for Potter's Wheel to deploy additional forms. Another additional feature that would be optional but helpful is rendering the user's submissions as a PDF that matches the paper forms that Potter's Wheel collected, so that online and paper forms are stored in the same format. The most challenging part that I forsee is the PDF rendering portion, which will make it the last priority.
 
-## Initial UI Sketch
+## Initial UI Sketch (Proposal)
 Attached to the repository as initial-drawing.pdf
 
 [Initial Drawing](initial-drawing.pdf)
 
-## Initial Data Requirements
+## Initial Data Requirements (Proposal)
 The application should mostly avoid locally storing values. However, it should be able to "load" forms dynamically from some sort of JSON or other format so that a future deployment can utilize a GET call to an API to truly load the forms  that Potter's Wheel has configured dynamically. For this project it is a good use case to load form data from a database, as a technical requirement for the project. Additionally, the completed forms will eventually be submitted to an outside source via a POST API call. However, for the scope of this project, a PostgreSQL database will be the destination to store and load submitted form data. This means that actual form configuration data (types, labels, questions, etc.) and submitted form values are the two types of data that will be needed and stored in the connected database.
 A quick example of submitted form data could be
 - Name

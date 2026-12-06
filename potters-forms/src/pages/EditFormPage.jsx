@@ -55,7 +55,7 @@ function EditFormPage({ forms, loading, onSave, onDelete }) {
     e.preventDefault()
     const data = new FormData(e.target)
     const key = data.get('label').toLowerCase().trim().replace(/\W+/g, '_')
-    if (form.fields.some(f => f.key === key)) {
+    if (form.fields.filter(f => f.key === key).length > 0) {
       setMessage('A field with that label already exists.')
       return
     }
