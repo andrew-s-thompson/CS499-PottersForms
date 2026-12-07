@@ -36,3 +36,32 @@ INSERT INTO forms (form_id, data) VALUES (
 -- select statement to view submissions (theoretically for Potter's Wheel employees, but will actually not use a database in the final version)
 SELECT * FROM submissions ORDER BY submitted_at;
 
+CREATE DATABASE potters_forms_test;
+
+CREATE TABLE forms (
+  form_id TEXT PRIMARY KEY,
+  data JSONB NOT NULL
+);
+
+CREATE TABLE submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- This makes sure that the values should be random ids
+  form_id TEXT NOT NULL REFERENCES forms(form_id) ON DELETE RESTRICT, -- this will prevent a form from being deleted when submissions rely on it. The final senior project is planned to have an "active" tag in the data which would be the way to hide forms without truly deleting them.
+  answers JSONB NOT NULL,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO forms (form_id, data) VALUES (
+'testform',
+'{
+  "formId": "testform",
+  "version": 1,
+  "title": "Test Form",
+  "description": "This is a test form",
+  "anonymous": true,
+  "participantKeys": [],
+  "fields": [
+    {"key": "a", "label": "Question 1 (Text)", "type": "text", "required": false, "options": [], "exclude": false},
+    {"key": "b", "label": "Question 2 (Check)", "type": "boolean", "required": false, "options": [], "exclude": false},
+    {"key": "c", "label": "Question 3 (Date)", "type": "date", "required": false, "options": [], "exclude": false}
+  ]
+}');
