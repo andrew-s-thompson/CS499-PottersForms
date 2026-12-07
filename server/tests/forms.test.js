@@ -74,9 +74,9 @@ describe('DELETE /api/forms/:formId', () => {
     await addSubmission();
 
 
-    const res = await request(app).delete(`/api/forms/${sample_form.formId}`); 
+    const res = await request(app).delete(`/api/forms/${sample_form.formId}`);
 
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toBe(409);
 
     const {rows} = await pool.query('SELECT * FROM forms');
     expect(rows).toHaveLength(1);
@@ -139,7 +139,7 @@ describe('POST /api/forms', () => {
     const res = await request(app)
       .post('/api/forms')
       .send(sample_form);
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toBe(409);
 
     const {rows} = await pool.query('SELECT * FROM forms');
     expect(rows).toHaveLength(1);

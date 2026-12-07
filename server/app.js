@@ -4,9 +4,6 @@ import { pool } from './db.js';
 export const app = express();
 app.use(express.json({}));
 
-// const dataFile = new URL('./forms.json', import.meta.url);
-
-
 // I'm attempting to move the forms to the database instead of using a JSON file as well
 // All of these functions are copied from the task-manager-2 read update and delete (and now adjusted a littel bit for the database)
 
@@ -59,6 +56,9 @@ app.post('/api/forms', async (req, res) => {
   );
   res.status(201).json(created);
   } catch (error) {
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'A form with that ID already exists' });
+    }
     console.error(error);
     res.status(500).json({ error: 'Could not create form' });
   }
@@ -76,8 +76,11 @@ app.delete('/api/forms/:formId', async (req, res) => {
     }
     res.status(204).end();
   } catch (error) {
+    if (error.code === '23001') {
+      return res.status(409).json({ error: 'This form has submissions and cannot be deleted' });
+    }
     console.error(error);
-    res.status(500).json({ error: 'Could not delete form. This is likely because responses reference the form.' });
+    res.status(500).json({ error: 'Could not delete form' });
   }
 });
 

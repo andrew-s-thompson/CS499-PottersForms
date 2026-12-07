@@ -77,7 +77,7 @@ function FormPage({ forms, loading }) {
       : field.type === 'boolean'
       ? <input type="checkbox" id={field.key} required={field.required} />
       : field.type === 'phone'
-      ? <input type="tel" id={field.key} required={field.required} pattern="[0-9\-\(\) ]{7,}" /> // frontend check for the phone number
+      ? <input type="tel" id={field.key} required={field.required} pattern="[\-\.\(\) ]*(?:[0-9][\-\.\(\) ]*){10}" /> // frontend check for the phone number
       : field.type === 'signature'
       ? <>
           <SignatureCanvas
