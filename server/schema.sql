@@ -49,19 +49,3 @@ CREATE TABLE submissions (
   answers JSONB NOT NULL,
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
-INSERT INTO forms (form_id, data) VALUES (
-'testform',
-'{
-  "formId": "testform",
-  "version": 1,
-  "title": "Test Form",
-  "description": "This is a test form",
-  "anonymous": true,
-  "participantKeys": [],
-  "fields": [
-    {"key": "a", "label": "Question 1 (Text)", "type": "text", "required": false, "options": [], "exclude": false},
-    {"key": "b", "label": "Question 2 (Check)", "type": "boolean", "required": false, "options": [], "exclude": false},
-    {"key": "c", "label": "Question 3 (Date)", "type": "date", "required": false, "options": [], "exclude": false}
-  ]
-}');
